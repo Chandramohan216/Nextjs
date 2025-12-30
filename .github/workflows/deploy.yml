@@ -1,0 +1,49 @@
+name: Deploy Next.js Apps
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy-app1:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Setup SSH
+        uses: webfactory/ssh-agent@v0.8.1
+        with:
+          ssh-private-key: ${{ secrets.SSH_KEY }}
+
+      - name: Deploy App1
+        run: |
+          ssh -o StrictHostKeyChecking=no app1-user@${{ secrets.SERVER_IP }} << 'EOF'
+            cd /home/app1-user/app1-project
+            git pull origin main
+            npm install
+            npm run build
+            echo "App1 code updated and built. Manual systemd restart required if needed."
+          EOF
+
+  deploy-app2:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Setup SSH
+        uses: webfactory/ssh-agent@v0.8.1
+        with:
+          ssh-private-key: ${{ secrets.SSH_KEY }}
+
+      - name: Deploy App2
+        run: |
+          ssh -o StrictHostKeyChecking=no app2-user@${{ secrets.SERVER_IP }} << 'EOF'
+            cd /home/app2-user/app2-project
+            git pull origin main
+            npm install
+            npm run build
+            echo "App2 code updated and built. Manual systemd restart required if needed."
+          EOF
