@@ -12,16 +12,6 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v3
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v3
-        with:
-          node-version: 18
-
-      - name: Install dependencies
-        run: |
-          cd /var/www/app1
-          npm install --omit=dev
-
       - name: Deploy via SSH
         uses: appleboy/ssh-action@v1.0.3
         with:
@@ -30,6 +20,15 @@ jobs:
           key: ${{ secrets.SERVER_SSH_KEY }}
           port: 22
           script: |
+            # Make sure folder exists
+            mkdir -p /var/www/app1
             cd /var/www/app1
-            git pull origin main
+
+            # Pull latest code
+            git init || true
+            git remote add origin <YOUR_REPO_URL> || true
+            git fetch origin main
+            git reset --hard origin/main
+
+            # Install dependencies
             npm install --omit=dev
