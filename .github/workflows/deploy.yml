@@ -1,4 +1,4 @@
-name: Deploy App1
+name: Deploy Next.js App
 
 on:
   push:
@@ -11,19 +11,35 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
-      - name: Setup SSH
-        uses: webfactory/ssh-agent@v0.9.0
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
         with:
-          ssh-private-key: ${{ secrets.SSH_KEY }}
+          node-version: 20
 
-      - name: Deploy App1
-        run: |
-          ssh -o StrictHostKeyChecking=no app1-user@${{ secrets.SERVER_IP }} << 'EOF'
-            cd /home/app1-user/app1-project
-            git pull origin main
-            npm install
-            npm run build
-            echo "App1 code updated and built."
-          EOF
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build Next.js
+        run: npm run build
+
+      - name: Copy files to server
+        uses: appleboy/scp-action@v0.1.5
+        with:
+          host: ${{ secrets.SERVER_IP }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          source: ".next,package.json,package-lock.json"
+          target: "/var/www/app1"
+
+      - name: SSH and restart service
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER_IP }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            cd /var/www/app1
+            npm install --production
+            sudo systemctl restart app1.service
