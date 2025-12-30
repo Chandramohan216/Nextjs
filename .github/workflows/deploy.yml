@@ -1,4 +1,4 @@
-name: Deploy Next.js App
+name: Deploy App1
 
 on:
   push:
@@ -8,38 +8,28 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v3
 
       - name: Setup Node.js
         uses: actions/setup-node@v3
         with:
-          node-version: 20
+          node-version: 18
 
       - name: Install dependencies
-        run: npm install
+        run: |
+          cd /var/www/app1
+          npm install --omit=dev
 
-      - name: Build Next.js
-        run: npm run build
-
-      - name: Copy files to server
-        uses: appleboy/scp-action@v0.1.5
-        with:
-          host: ${{ secrets.SERVER_IP }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_KEY }}
-          source: ".next,package.json,package-lock.json"
-          target: "/var/www/app1"
-
-      - name: SSH and restart service
+      - name: Deploy via SSH
         uses: appleboy/ssh-action@v1.0.3
         with:
-          host: ${{ secrets.SERVER_IP }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_KEY }}
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          port: 22
           script: |
             cd /var/www/app1
-            npm install --production
-            sudo systemctl restart app1.service
+            git pull origin main
+            npm install --omit=dev
