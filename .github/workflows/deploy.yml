@@ -1,4 +1,4 @@
-name: Deploy App1
+name: Deploy App1 to Server
 
 on:
   push:
@@ -10,8 +10,8 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
       - name: Deploy via SSH
         uses: appleboy/ssh-action@v1.0.3
@@ -21,10 +21,25 @@ jobs:
           key: ${{ secrets.SSH_KEY }}
           port: 22
           script: |
-            mkdir -p /var/www/app1
+            set -e
+
+            echo "🔹 Connected to server"
+
             cd /var/www/app1
-            git init || true
-            git remote add origin <YOUR_REPO_URL> || true
-            git fetch origin main
-            git reset --hard origin/main
-            npm install --omit=dev
+
+            echo "🔹 Pulling latest code"
+            git pull origin main
+
+            echo "🔹 Installing dependencies"
+            npm install
+
+            echo "🔹 Building application"
+            npm run build
+
+            echo "🔹 Restarting systemd service"
+            sudo systemctl restart app1.service
+
+            echo "🔹 Checking service status"
+            sudo systemctl status app1.service --no-pager
+
+            echo "✅ Deployment completed successfully"
