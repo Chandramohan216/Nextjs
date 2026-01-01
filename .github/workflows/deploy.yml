@@ -19,10 +19,11 @@ jobs:
 
       - name: Package artifact
         run: |
-          tar -czf /tmp/artifact.tgz . \
-            --exclude=.git \
-            --exclude=node_modules \
-            --exclude=.next
+          tar -czf /tmp/artifact.tgz \
+            --exclude='.git' \
+            --exclude='node_modules' \
+            --exclude='.next' \
+            .
           mv /tmp/artifact.tgz artifact.tgz
 
       - name: Get GitHub OIDC token
