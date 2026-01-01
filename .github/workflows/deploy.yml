@@ -3,25 +3,21 @@ on:
   push:
     branches: [ main ]
 
-permissions:
-  id-token: write  # Required to request the OIDC JWT
-  contents: read
-
 jobs:
   deploy:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Get OIDC Token
-        id: oidc
-        run: |
-          # Request a token with your custom audience if needed
-          echo "TOKEN=$(curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-          "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=oidc.kickstart.living" | jq -r '.value')" >> $GITHUB_ENV
+    # Use 'self-hosted' to target the runner you just installed on your VPS
+    runs-on: self-hosted
 
-      - name: Deploy via SSH using OIDC
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Deploy Application
         run: |
-          # Use the token to authenticate with your VPS
-          # This requires an SSH server on your VPS that supports OIDC/JWT auth
-          ssh -o "ProxyCommand=none" -i /dev/null \
-              -o "AuthenticationMethods=publickey,keyboard-interactive" \
-              deploy@your-vps-ip "echo ${{ env.TOKEN }} > /tmp/github_jwt && ./deploy_script.sh"
+          # These commands execute directly on your VPS local shell
+          echo "Starting deployment on $(hostname)..."
+          
+          # Example: Navigate to your app directory and run your script
+          # The runner downloads your code into its own '_work' folder by default
+          chmod +x ./deploy_script.sh
+          ./deploy_script.sh
