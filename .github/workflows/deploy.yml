@@ -13,7 +13,7 @@ jobs:
       - name: List files for debugging
         run: |
           echo "Current working directory: $(pwd)"
-          ls -R  # This will show you exactly where your files are
+          ls -R  # This will show you exactly where your files are.
 
       - name: Deploy Application
         run: |
