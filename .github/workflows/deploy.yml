@@ -1,42 +1,27 @@
-name: Deploy MSFB (OIDC HTTPS Upload)
-
+name: Deploy to VPS
 on:
   push:
-    branches:
-      - main
+    branches: [ main ]
 
 permissions:
-  id-token: write
+  id-token: write  # Required to request the OIDC JWT
   contents: read
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Package artifact
+      - name: Get OIDC Token
+        id: oidc
         run: |
-          tar -czf /tmp/artifact.tgz \
-            --exclude='.git' \
-            --exclude='node_modules' \
-            --exclude='.next' \
-            .
-          mv /tmp/artifact.tgz artifact.tgz
+          # Request a token with your custom audience if needed
+          echo "TOKEN=$(curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+          "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=oidc.kickstart.living" | jq -r '.value')" >> $GITHUB_ENV
 
-      - name: Get GitHub OIDC token
+      - name: Deploy via SSH using OIDC
         run: |
-          TOKEN=$(curl -s \
-            -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=vps-deploy" | jq -r '.value')
-          echo "TOKEN=$TOKEN" >> $GITHUB_ENV
-
-      - name: Upload artifact & deploy via OIDC
-        run: |
-          curl --fail --show-error --max-time 30 \
-            -X POST https://oidc.kickstart.living/deploy \
-            -H "Authorization: Bearer $TOKEN" \
-            -F "app=msfb" \
-            -F "artifact=@artifact.tgz"
+          # Use the token to authenticate with your VPS
+          # This requires an SSH server on your VPS that supports OIDC/JWT auth
+          ssh -o "ProxyCommand=none" -i /dev/null \
+              -o "AuthenticationMethods=publickey,keyboard-interactive" \
+              deploy@your-vps-ip "echo ${{ env.TOKEN }} > /tmp/github_jwt && ./deploy_script.sh"
