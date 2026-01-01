@@ -1,45 +1,37 @@
-name: Deploy App1 to Server
+name: Deploy MSFB (OIDC HTTPS Upload)
 
 on:
   push:
-    branches:
-      - main
+    branches: [ main ]
+
+permissions:
+  id-token: write
+  contents: read
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Deploy via SSH
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.SERVER_IP }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_KEY }}
-          port: 22
-          script: |
-            set -e
+      - name: Package artifact
+        run: |
+          tar -czf artifact.tgz . \
+            --exclude=.git \
+            --exclude=node_modules \
+            --exclude=.next
 
-            echo "🔹 Connected to server"
+      - name: Get OIDC token
+        run: |
+          TOKEN=$(curl -s \
+            -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=vps-deploy" | jq -r '.value')
+          echo "TOKEN=$TOKEN" >> $GITHUB_ENV
 
-            cd /var/www/app1
-
-            echo "🔹 Pulling latest code"
-            git pull origin main
-
-            echo "🔹 Installing dependencies"
-            npm install
-
-            echo "🔹 Building application"
-            npm run build
-
-            echo "🔹 Restarting systemd service"
-            sudo systemctl restart app1.service
-
-            echo "🔹 Checking service status"
-            sudo systemctl status app1.service --no-pager
-
-            echo "✅ Deployment completed successfully"
+      - name: Upload & deploy
+        run: |
+          curl -f -X POST https://oidc.kickstart.living/deploy \
+            -H "Authorization: Bearer $TOKEN" \
+            -F "app=msfb" \
+            -F "artifact=@artifact.tgz"
