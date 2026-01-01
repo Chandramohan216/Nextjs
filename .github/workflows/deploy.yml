@@ -5,19 +5,18 @@ on:
 
 jobs:
   deploy:
-    # Use 'self-hosted' to target the runner you just installed on your VPS
     runs-on: self-hosted
-
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v4 # Essential: this pulls deploy_script.sh to your VPS
+
+      - name: Debug Path (Optional)
+        run: |
+          echo "Current directory: $(pwd)"
+          ls -R # This will list all files so you can see where deploy_script.sh is
 
       - name: Deploy Application
         run: |
-          # These commands execute directly on your VPS local shell
-          echo "Starting deployment on $(hostname)..."
-          
-          # Example: Navigate to your app directory and run your script
-          # The runner downloads your code into its own '_work' folder by default
-          chmod +x ./deploy_script.sh
-          ./deploy_script.sh
+          # Use the full path or ensure you are in the right directory
+          chmod +x "$GITHUB_WORKSPACE/deploy_script.sh"
+          "$GITHUB_WORKSPACE/deploy_script.sh"
