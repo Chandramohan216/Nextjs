@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # --- Configuration ---
-APP_DIR="/var/www/my-app" # Change this to your actual app directory
+APP_DIR="/var/www/my-app2" # Change this to your actual app directory
 SERVICE_NAME="my-app-service" # Change this to your systemd service name
 
 echo "🚀 Starting Deployment: $(date)"
