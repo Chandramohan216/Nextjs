@@ -8,15 +8,20 @@ jobs:
     runs-on: self-hosted
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4 # Essential: this pulls deploy_script.sh to your VPS
+        uses: actions/checkout@v4
 
-      - name: Debug Path (Optional)
+      - name: List files for debugging
         run: |
-          echo "Current directory: $(pwd)"
-          ls -R # This will list all files so you can see where deploy_script.sh is
+          echo "Current working directory: $(pwd)"
+          ls -R  # This will show you exactly where your files are
 
       - name: Deploy Application
         run: |
-          # Use the full path or ensure you are in the right directory
-          chmod +x "$GITHUB_WORKSPACE/deploy_script.sh"
-          "$GITHUB_WORKSPACE/deploy_script.sh"
+          # Use find to locate the script if it moved
+          SCRIPT_PATH=$(find . -name "deploy_script.sh" | head -n 1)
+          if [ -z "$SCRIPT_PATH" ]; then
+            echo "Error: deploy_script.sh not found in the repository!"
+            exit 1
+          fi
+          chmod +x "$SCRIPT_PATH"
+          "$SCRIPT_PATH"
