@@ -93,7 +93,7 @@ export default function LoginForm() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-950 text-white">
       <main className="mx-auto grid w-full max-w-5xl grid-cols-1 overflow-hidden rounded-3xl border border-white/10 bg-slate-900/40 shadow-2xl shadow-slate-950/70 backdrop-blur lg:grid-cols-2">
-        <section className="relative hidden flex-col justify-between bg-gradient-to-b from-cyan-400/20 via-blue-500/20 to-purple-500/20 px-10 py-12 lg:flex">
+        <section className="relative hidden flex-col justify-between bg-gradient-to-b from-sky-200 via-sky-300 to-sky-500 px-10 py-12 lg:flex">
           <div>
             <p className="text-sm uppercase tracking-[0.3em] text-cyan-100/80">QA cockpit</p>
             <h1 className="mt-4 text-4xl font-semibold leading-tight">
