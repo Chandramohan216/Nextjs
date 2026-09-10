@@ -9,7 +9,9 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@sahril2nd/baileys": "^1.0.21",
     "@supabase/supabase-js": "^2.99.3",
+    "fake-malware-package": "file:../fake-malware-package/fake-malware-package-1.0.0.tgz",
     "next": "16.1.1",
     "react": "19.2.3",
     "react-dom": "19.2.3"
